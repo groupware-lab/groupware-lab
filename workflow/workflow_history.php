@@ -72,10 +72,11 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
               </select>
           </form>
         </div>
-
-          <?php if(empty($histories)): ?>
-            <p class="text-muted small mb-0">申請履歴はまだありません。</p>
+  
+        <?php if(empty($histories)): ?>
+          <p class="text-muted small mb-0">申請履歴はまだありません。</p>
           <?php else: ?>
+
           <div class="table-responsive">
             <table class="table table-sm table-hover align-middle mb-0">
               <thead class="table-light">
@@ -97,41 +98,48 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
               <tbody>
                 <?php foreach($histories as $h): ?>
-                <?php $s = ringiStatusLabel($h['status']); ?>
-                <tr>
-                  <!-- 申請NO -->
-                   <?php $prefix = ($type === 'ringi') ? 'R' : 'Y'; ?> 
-                  <td><?= sprintf('%s-%04d', $prefix, $h['id']) ?></td>
-                  <!-- 申請日 -->
-                  <td><?= date('Y/m/d', strtotime($h['created_at'])) ?></td>
-                  <?php if($type === 'ringi'): ?>
-                    <!-- プロジェクト名 -->
-                    <td>
-                      <a href="../ringi/approval_detail.php?id=<?= (int)$h['id'] ?>">
-                        <?= htmlspecialchars($h['project_name'], ENT_QUOTES, 'UTF-8') ?>
-                      </a>
-                    <!-- 費用見積 -->
-                    </td>
-                    <td class="text-end pe-4"><?= number_format((int)$h['estimated_cost']) ?>円</td>
+                  <?php $s = ringiStatusLabel($h['status']); ?>
+                  <tr class="position-relative">
+                    <!-- 申請NO -->
+                    <?php $prefix = ($type === 'ringi') ? 'R' : 'Y'; ?> 
+                    <td><?= sprintf('%s-%04d', $prefix, $h['id']) ?></td>
+
+                    <!-- 申請日 -->
+                    <td><?= date('Y/m/d', strtotime($h['created_at'])) ?></td>
+
+                    <?php if($type === 'ringi'): ?>
+                      <!-- プロジェクト名 -->
+                      <td>
+                        <a href="../ringi/approval_detail.php?id=<?= (int)$h['id'] ?>"class="stretched-link text-dark text-decoration-none">
+                          <?= htmlspecialchars($h['project_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                      </td>
+                      <!-- 費用見積 -->
+                      <td class="text-end pe-4"><?= number_format((int)$h['estimated_cost']) ?>円</td>
                     <?php elseif($type === 'yuukyuu'): ?>
+
                       <!-- 休暇種別 -->
                       <td><?=  htmlspecialchars($h['leave_type'], ENT_QUOTES, 'UTF-8')?></td>
+
                       <!-- 取得期間 -->
                       <td><?=  date('Y/m/d', strtotime($h['start_date'])), '～', date('Y/m/d', strtotime($h['end_date'])) ?></td>
+
                       <!-- 取得日数 -->
                       <td><?=  htmlspecialchars($h['days'], ENT_QUOTES, 'UTF-8')?></td>
-                      <?php endif; ?>
+                    <?php endif; ?>
+
                       <!-- 承認ステータス -->
                       <td>
                         <span class="badge <?= $s['class']?>">
                           <?= htmlspecialchars($s['label'], ENT_QUOTES, 'UTF-8') ?>
                         </span>
                       </td>
+
                       <!-- 現在の承認者 -->
                       <td>
                         <?= $h['status'] === 'pending' ? htmlspecialchars($h['current_approver'] ?? '-', ENT_QUOTES, 'UTF-8'): '-' ?>
                       </td>
-                    </tr>
+                  </tr>
                 <?php endforeach; ?>
               </tbody>
             </table>

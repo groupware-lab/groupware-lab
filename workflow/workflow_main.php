@@ -167,14 +167,18 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                       <td>稟議書</td>
                       <!-- プロジェクト名 -->
                       <td>
-                        <a href="../ringi/approval_detail.php?id= <?= (int)$h['id'] ?>"class="stretched-link text-dark text-decoration-none">
+                        <a href="../ringi/approval_detail.php?id=<?= (int)$h['id'] ?>"class="stretched-link text-dark text-decoration-none">
                           <?= htmlspecialchars($h['project_name'], ENT_QUOTES, 'UTF-8') ?>
                         </a>
                       </td>
                       <!-- 費用見積 -->
                       <td class="text-end pe-4"><?= number_format((int)$h['estimated_cost']) ?>円</td>
                     <?php else: ?>
-                      <td><?= htmlspecialchars($h['leave_type'], ENT_QUOTES, 'UTF-8')?></td>
+                      <td>
+                        <a href="../yuukyu/yuukyuu_detail.php?id=<?=(int)$h['id']?>"class="stretched-link text-dark text-decoration-none"> 
+                          <?= htmlspecialchars($h['leave_type'], ENT_QUOTES, 'UTF-8')?>
+                        </a>
+                      </td>
                       <td><?= date('Y/m/d',strtotime($h['start_date'])),  "～", date('Y/m/d', strtotime($h['end_date']))?></td>
                       <td><?= htmlspecialchars($h['days'], ENT_QUOTES, 'UTF-8')?></td>
                     <?php endif; ?>

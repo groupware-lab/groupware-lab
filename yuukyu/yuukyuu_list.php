@@ -100,7 +100,11 @@
                   </div>
                 </td>
                 <!-- 休暇種別 -->
-                <td><?= htmlspecialchars($row['leave_type'], ENT_QUOTES,'UTF-8') ?></td>
+                <td>
+                  <a href="../yuukyuu/yuukyuu_detail.php?id=<?= (int)$row['id'] ?>"class="stretched-link text-dark text-decoration-none">
+                    <?= htmlspecialchars($row['leave_type'], ENT_QUOTES, 'UTF-8') ?>
+                  </a>
+                </td>
                 <!-- 取得期間 -->
                 <td><?=  date('Y/m/d', strtotime($row['start_date'])), '～', date('Y/m/d', strtotime($row['end_date'])) ?></td>
                 <!-- 取得日数 -->
