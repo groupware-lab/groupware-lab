@@ -23,8 +23,8 @@ $loginUserId = (int)$_SESSION['user_id'];
 
 //入力値の受け取り 　有給ID・承認判断（承認か却下か差し戻し）・コメント
 $yuukyuuIdRaw = $_POST['yuukyuu_id'] ?? '';
-$action     = $_POST['action'] ?? '';
-$comment    = trim($_POST['comment'] ?? '');
+$action       = $_POST['action'] ?? '';
+$comment      = trim($_POST['comment'] ?? '');
 
 //有給IDが数字だけの文字列か判定（文字列・0～9でできているか）
 if (!is_string($yuukyuuIdRaw) || !ctype_digit($yuukyuuIdRaw)) {
@@ -105,12 +105,12 @@ try {
 
   $stmt = $connection->prepare(
     "UPDATE yuukyuu_approvers
-    SET status =:status,
-        comment =:comment,
-        approved_at = NOW()
+    SET status       = :status,
+        comment      = :comment,
+        approved_at  = NOW()
     WHERE yuukyuu_id = :yuukyuu_id
-    AND approver_id = :me
-    AND step_order = :step"
+    AND approver_id  = :me
+    AND step_order   = :step"
   );
   $stmt->bindValue(':status', $newStatus, PDO::PARAM_STR);
   $stmt->bindValue(':comment',
@@ -124,7 +124,9 @@ try {
 
   //承認者が全部で何段あるか
   $stmt = $connection->prepare(
-    "SELECT MAX(step_order) FROM yuukyuu_approvers WHERE yuukyuu_id = :yuukyuu_id"
+    "SELECT MAX(step_order) 
+     FROM yuukyuu_approvers 
+     WHERE yuukyuu_id = :yuukyuu_id"
   );
   $stmt->bindValue(':yuukyuu_id', $yuukyuuId, PDO::PARAM_INT);
   $stmt->execute();
@@ -134,8 +136,8 @@ try {
   if($action === 'reject') {
     $stmt = $connection->prepare(
       "UPDATE yuukyuu 
-       SET status ='rejected'
-       WHERE id = :yuukyuu_id"
+       SET status = 'rejected'
+       WHERE id   = :yuukyuu_id"
       );
     $message = '申請を却下しました。';
   } elseif((int)$yuukyuu['current_step'] >= $lastStep) {
@@ -143,14 +145,14 @@ try {
     $stmt = $connection->prepare(
       "UPDATE yuukyuu
        SET status = 'approved'
-       WHERE id = :yuukyuu_id");
+       WHERE id   = :yuukyuu_id");
     $message = '承認しました。すべての承認が完了しました。';
   } else {
     //まだ次の承認者がいる　→次の段階へ回す
     $stmt = $connection->prepare(
       "UPDATE yuukyuu
        SET current_step = current_step + 1
-       WHERE id = :yuukyuu_id"
+       WHERE id         = :yuukyuu_id"
     );
     $message = '承認しました。次の承認者に送信しました。';
   }

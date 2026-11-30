@@ -1,5 +1,7 @@
 <?php
   require_once __DIR__ . '/../common/auth_check.php';
+  require_once __DIR__ . '/../common/db.php';
+  require_once __DIR__ . '/../common/ringi_status.php';
 
   // POST通信以外のアクセス不可(URL直打ち・リンク経由のGETは、一覧画面へ戻す)
   if($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -17,11 +19,11 @@
     exit('不正なリクエストです。画面を再度読み込んでから送信してください。');
   }
 
-  require_once __DIR__ . '/../common/db.php';
   $applicantId =(int)$_SESSION['user_id'];
 
   //入力値の取得（前後に空白を除去する--全角スペースは対象外なので注意）
   $title = trim($_POST['title'] ?? '');
+  $category = trim($_POST['category'] ?? '');
   $content = trim($_POST['content'] ?? '');
   $amountRow = trim($_POST['amount'] ?? '');
   $approverIds = $_POST['approver_ids'] ?? [];
@@ -47,7 +49,10 @@
     $errors[] = '費用見積は0以上の整数で入力してください。';
   }
 
-  $amount = (int)$amountRow;
+  //申請区分が未選択のとき
+  if(!array_key_exists($category, RINGI_CATEGORY)) {
+    $errors[] = '申請区分が未選択です。選択してください。';
+  }
 
   //承認者者選択のバリデーションチェック
   //承認者が配列であること、空欄を除く、数値でないこと
@@ -76,20 +81,21 @@
     $errors[] = '申請者本人を承認者に指定することはできません。';
   }
 // 同一申請者・同一内容の申請が直近5分以内にあれば重複とみなす
+//件名・内容・金額が一致してるものを排除
 if (empty($errors)) {
   $stmt = $connection->prepare(
     'SELECT COUNT(*) FROM ringi
       WHERE applicant_id = :applicant_id
-      AND project_name = :title
-      AND content = :content
+      AND project_name   = :title
+      AND content        = :content
       AND estimated_cost = :amount
-      AND created_at >= NOW() - INTERVAL 5 MINUTE'
+      AND created_at    >= NOW() - INTERVAL 5 MINUTE'
   );
   $stmt->execute([
     ':applicant_id' => $applicantId,
     ':title'        => $title,
     ':content'      => $content,
-    ':amount'       => $amount,
+    ':amount'       => $amountRow,
   ]);
   if ((int)$stmt->fetchColumn() > 0) {
     $errors[] = '同じ内容の稟議がすでに申請されています。';
@@ -116,10 +122,11 @@ if(empty($errors)) {
 if(!empty($errors)) {
   $_SESSION['ringi_errors'] = $errors;
   $_SESSION['ringi_old'] = [
-    'title'=> $title, 
-    'content'=> $content,
-    'amount' => $amountRow,
-    'approver_ids' =>$approverIds,
+    'title'        => $title, 
+    'content'      => $content,
+    'category'     => $category,
+    'amount'       => $amountRow,
+    'approver_ids' => $approverIds,
   ];
   header('Location: ringi.php');
   exit;
@@ -131,15 +138,25 @@ try {
 
   //稟議本体
   $stmt = $connection->prepare(
-    'INSERT INTO ringi (applicant_id, project_name, content, estimated_cost, status, current_step, created_at)
-    VALUES(:applicant_id, :title, :content, :amount, :status, 1, NOW())'
+    'INSERT INTO ringi (
+      applicant_id, 
+      category, 
+      project_name, 
+      content, 
+      estimated_cost, 
+      status, 
+      current_step, 
+      created_at
+    )
+    VALUES(:applicant_id, :category, :title, :content, :amount, :status, 1, NOW())'
   );
   $stmt->execute([
     ':applicant_id' => $applicantId,
-    ':title'   => $title,
-    ':content' => $content,
-    ':amount'  => $amount,
-    ':status'  => 'pending',
+    ':category'     => $category,
+    ':title'        => $title,
+    ':content'      => $content,
+    ':amount'       => $amountRow,
+    ':status'       => 'pending',
   ]); 
 
   $ringiId = (int)$connection->lastInsertId(); //今挿入した稟議のid
@@ -152,10 +169,10 @@ try {
 
   foreach($approverIds as $index => $approverId) {
     $stmt->execute([
-      ':ringi_id' => $ringiId,
-      ':step_order' => $index + 1,
+      ':ringi_id'    => $ringiId,
+      ':step_order'  => $index + 1,
       ':approver_id' => $approverId,
-      ':status' =>'waiting',
+      ':status'      => 'waiting',
     ]);
   }
   $connection->commit();
@@ -165,10 +182,11 @@ try {
 
   $_SESSION['ringi_errors'] = ['登録中にエラーが発生しました。時間をおいて再度お試しください。'];
   $_SESSION['ringi_old'] = [
-    'title'   =>$title,
-    'content' =>$content,
-    'amount'  =>$amountRow,
-    'approver_ids' =>$approverIds,
+    'title'        => $title,
+    'content'      => $content,
+    'category'     => $category,
+    'amount'       => $amountRow,
+    'approver_ids' => $approverIds,
   ];
   header('Location: ringi.php');
   exit;

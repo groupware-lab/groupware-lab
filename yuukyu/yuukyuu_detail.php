@@ -76,6 +76,7 @@
   //承認ルートに入っているか
   $isInRoute = false;
   $canOperate =false;
+  
   foreach($approvers as $a) {
     if((int)$a['approver_id'] === $loginUserId) {
       $isInRoute = true;

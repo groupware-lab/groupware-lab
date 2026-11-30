@@ -26,6 +26,7 @@
   //稟議の申請内容を取得する用
   $sql = "SELECT ringi.id,
                  ringi.applicant_id, 
+                 ringi.category,
                  ringi.project_name, 
                  ringi.content,
                  ringi.estimated_cost, 
@@ -146,7 +147,7 @@
           <div class="card border border-1 shadow-sm p-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h2 class="h6 fw-bold mb-0">稟議書 <?= sprintf('R-%04d', $ringi['id']) ?></h2>
-              <span class="badge <?=  $ringiStatus['class'] ?>">
+              <span class="badge <?= $ringiStatus['class'] ?>">
                 <?= htmlspecialchars($ringiStatus['label'], ENT_QUOTES, 'UTF-8')?>
               </span>
             </div>
@@ -164,6 +165,10 @@
                 <tr>
                   <th class="table-light">プロジェクト名</th>
                   <td><?= htmlspecialchars($ringi['project_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                </tr>
+                <tr>
+                  <th class="table-light">申請区分</th>
+                  <td><?= htmlspecialchars(RINGI_CATEGORY[$ringi['category']] ?? 'その他', ENT_QUOTES, 'UTF-8') ?></td>
                 </tr>
                 <tr>
                   <th class="table-light">費用見積</th>

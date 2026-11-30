@@ -14,6 +14,9 @@ if(empty($_SESSION['csrf_token'])) {
 $errors = $_SESSION['ringi_errors'] ?? [];
 unset($_SESSION['ringi_errors']);
 
+//日付の取得
+$todayText = date('Y年n月j日');
+
 //稟議の承認者の職位のリスト（approver.phpから）を取得
 //稟議を承認できる職位（課長以上）のみ、申請者本人は除外
 $positions = APPROVER_POSITIONS['ringi'];
@@ -27,9 +30,9 @@ $inPh = [];
 $ordPh = [];
 
 foreach($positions as $i =>$p) {
-    $inPh[] = ":in{$i}";
+    $inPh[]  = ":in{$i}";
     $ordPh[] =":ord{$i}";
-    $params["in{$i}"] = $p;
+    $params["in{$i}"]  = $p;
     $params["ord{$i}"] = $p;
 }
 
@@ -51,7 +54,6 @@ $approverCandidates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>稟議書 申請画面</title>
 
     <!-- 背景色のデザインの共通部分を読み込み -->
@@ -85,9 +87,21 @@ $approverCandidates = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <tbody>
                     <tr>
                         <th>申請日</th>
-                        <td colspan="5" id="today-date" style="font-weight: bold;"></td>
+                        <td colspan="5" style="font-weight: bold;">
+                            <?= htmlspecialchars($todayText, ENT_QUOTES, 'UTF-8') ?>
+                        </td>
                     </tr>
-
+                    <tr>
+                        <th>申請区分</th>
+                        <td colspan="5">
+                            <select name="category" required>
+                                <option value="">申請区分を選択してください。</option>
+                                    <?php foreach(RINGI_CATEGORY as $key => $label): ?>
+                                        <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                                    <?php endforeach; ?>
+                            </select>
+                        </td>
+                    </tr>
                     <tr>
                         <th>プロジェクト名</th>
                         <td colspan="5">
