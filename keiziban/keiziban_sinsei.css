@@ -7,30 +7,34 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 全体枠 */
+/* 全体を囲む枠 */
 .dialog-wrapper {
   width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   background-color: #ffffff;
+  border: 1px solid #c8c8c8;
+  margin-top: -25px;  /* ヘッダーの下に重なるようにする */
 }
 
-/* ヘッダーバー */
+/* ヘッダーバー(薄いベージュグレー+文字は濃い色) */
 .dialog-header {
-  background-color: #1d3f8f;
+  background-color: #efeaea;
   padding: 11px 18px;
+  border: none;               /* 以前付けた枠線は消す */
 }
 
 .dialog-header h1 {
   font-size: 13px;
   font-weight: normal;
-  color: #555555;
-  letter-spacing: 0.02em;
+  color: #444444;
+  margin: 0;
 }
 
-/* メインフォーム領域 */
+/* フォーム部分 */
 .dialog-body {
   padding: 22px 18px 26px;
+  border: none;               /* 以前付けた枠線は消す */
 }
 
 /* 各行のレイアウト */
@@ -41,10 +45,12 @@ body {
 }
 
 .form-label {
-  width: 120px;
+  width: 140px;
   flex-shrink: 0;
   font-size: 13px;
   color: #555555;
+  margin-bottom: 0;
+  font-weight: 700;
 }
 
 .form-field {
@@ -100,7 +106,7 @@ body {
 }
 
 /* カスタムチェックボックス */
-.custom-checkbox {
+.check-important {
   display: inline-flex;
   align-items: center;
   cursor: pointer;
@@ -109,7 +115,7 @@ body {
   color: #555555;
 }
 
-.custom-checkbox input[type="checkbox"] {
+.check-important input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   width: 14px;
@@ -123,12 +129,12 @@ body {
   flex-shrink: 0;
 }
 
-.custom-checkbox input[type="checkbox"]:checked {
+.check-important input[type="checkbox"]:checked {
   background-color: #1c85e8;
   border-color: #1c85e8;
 }
 
-.custom-checkbox input[type="checkbox"]:checked::after {
+.check-important input[type="checkbox"]:checked::after {
   content: "";
   position: absolute;
   left: 4px;
@@ -166,6 +172,7 @@ body {
   padding: 10px 14px 14px;
   margin-top: 20px;
   margin-bottom: 18px;
+  font-weight: 700;
 }
 
 .content-box legend {
@@ -190,11 +197,6 @@ body {
 
 .content-textarea:focus {
   border-color: #485b6e;
-}
-
-/* 7. URL挿入ボタン */
-.insert-url-row {
-  margin-bottom: 28px;
 }
 
 .btn-url {
@@ -252,6 +254,12 @@ body {
   border: 1px solid #b8b8b8;
 }
 
-.btn-close:hover {
+.btn-cancel:hover {
   background-color: #f7f7f7;
+}
+
+/* 必須マーク */
+.required {
+  color: #d9363e;
+  margin-left: 2px;
 }
