@@ -51,40 +51,7 @@ if($type === 'ringi') {
 } 
 
 // 承認待ち一覧件数の表示
-$ringiPendingCount = 0;
-$yuukyuuPendingCount = 0;
-
-//稟議のとき
-if ($canApproveRingi) {
-    $stmt = $connection->prepare(
-        "SELECT COUNT(*)
-         FROM ringi_approvers ra
-         JOIN ringi r ON r.id = ra.ringi_id
-         WHERE ra.approver_id = :me
-           AND ra.step_order = r.current_step
-           AND ra.status = 'waiting'
-           AND r.status  = 'pending'"
-    );
-    $stmt->bindValue(':me', $applicant_id, PDO::PARAM_INT);
-    $stmt->execute();
-    $ringiPendingCount = (int)$stmt->fetchColumn();
-}
-
-//有給のとき
-if($canApproveYuukyuu) {
-  $stmt = $connection->prepare(
-    "SELECT COUNT(*)
-     FROM yuukyuu_approvers
-     JOIN yuukyuu ON yuukyuu.id = yuukyuu_approvers.yuukyuu_id
-     WHERE yuukyuu_approvers.approver_id = :me
-       AND yuukyuu_approvers.step_order = yuukyuu.current_step
-       AND yuukyuu_approvers.status = 'waiting'
-       AND yuukyuu.status = 'pending'"
-  );
-  $stmt->bindValue(':me', $applicant_id, PDO::PARAM_INT);
-  $stmt->execute();
-  $yuukyuuPendingCount = (int)$stmt->fetchColumn();
-}
+$counts = getPendingApprovalCounts($connection, $applicant_id, $loginUser['position'] ?? null);
 
 // 申請完了などのメッセージ
 $flash = $_SESSION['flash_message'] ?? '';
@@ -234,18 +201,18 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div>
           <h2 class="h6 fw-bold mb-3">承認待ち
-            <?php if ($ringiPendingCount > 0): ?>
-              <span class="badge bg-danger ms-1"><?= $ringiPendingCount ?></span>
+            <?php if ($counts['total'] > 0): ?>
+              <span class="badge bg-danger ms-1"><?= $counts['total'] ?></span>
             <?php endif; ?>
           </h2>
         </div>
 
         <div>
           <h3 class="h6 fw-bold mb-2">稟議書</h3>
-            <?php if ($ringiPendingCount > 0): ?>
+            <?php if ($counts['ringi'] > 0): ?>
               <a href="../ringi/approval_list.php" class="btn app-page w-100 d-flex align-items-center justify-content-center gap-2 mb-3">
                 <img src="../assets/img/syounin.png" alt="ファイルの画像" style="max-height: 20px; width: auto;">
-                <span>承認待ち <?= $ringiPendingCount ?>件</span>
+                <span>承認待ち <?= $counts['ringi'] ?>件</span>
               </a>
               
             <?php else: ?>
@@ -255,10 +222,10 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div>
           <h3 class="h6 fw-bold mb-2">有給申請</h3>
-          <?php if($yuukyuuPendingCount > 0): ?>
+          <?php if($counts['yuukyuu'] > 0): ?>
             <a href="../yuukyu/yuukyuu_list.php" class="btn app-page w-100 d-flex align-items-center justify-content-center gap-2 mb-3">
               <img src="../assets/img/syounin.png" alt="ファイルの画像" style="max-height: 20px; width: auto;">
-              <span>承認待ち <?= $yuukyuuPendingCount ?>件</span>
+              <span>承認待ち <?= $counts['yuukyuu'] ?>件</span>
             </a>
           <?php else: ?>
             <span class="btn bg-light w-100 text-muted disabled">承認待ちはありません</span>
@@ -269,5 +236,5 @@ $histories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <?php endif; ?>
   </div>
 </main>
-  </body>
+  </body> 
 </html>
