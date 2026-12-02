@@ -11,148 +11,90 @@ if(empty($_SESSION['csrf_token'])) {
 
 $errors = $_SESSION['ringi_errors'] ?? [];
 unset($_SESSION['ringi_errors']);
-
 ?>
 
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>社内掲示板 新規作成</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登録・編集</title>
+  
+  <!-- bootstrapのcssを読み込む用 -->
+  <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- 背景色のデザインの共通部分を読み込み -->
-    <link href="../common/common.css" rel="stylesheet">
-    
-    <!-- bootstrapのcssを読み込む用 -->
-    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+  <!-- headerとログアウトボタンの共通部品のcssを読み込む用 -->
+  <link href="../common/common.css" rel="stylesheet">
 
-    <!-- 稟議用のCSSの読み込み -->
-    <link rel="stylesheet" href="ringi.css">
+  <!-- 掲示板用のCSSの読み込み -->
+  <link href="keiziban_sinsei.css" rel="stylesheet">
 </head>
 
 <body class="app-page d-flex flex-column min-vh-100">
-    <?php require_once __DIR__ . '/../common/header.php'; ?>  
+  <?php require_once __DIR__ . '/../common/header.php'; ?>
+  
+  <div class="dialog-wrapper">
+    <div class="dialog-header">
+      <h1>登録・編集</h1>
+    </div>
 
-    <form action="ringi_submit.php" method="POST">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
-        <div class="form-container">
-            <div class="title">社内掲示板</div>
-            <?php if (!empty($errors)): ?>
-            <div class="alert alert-danger" role="alert">
-                <ul class="mb-0">
-                    <?php foreach ($errors as $e): ?>
-                    <li><?= htmlspecialchars($e, ENT_QUOTES, 'UTF-8') ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-            <?php endif; ?>
+    <form class="dialog-body">
+      <!-- 掲載日-->
+      <div class="form-row">
+        <label class="form-label">掲載日 <span class="required">*</span></label>
+        <div class="form-field period-wrapper">
+          <input type="text" name="start_date" class="input-ctrl input-date" value="12/17/2024" required>
+        </div>
+      </div>
 
-            <table>
-                <tbody>
-                    <tr>
-                        <th>掲示日</th>
-                        <td colspan="5" id="today-date" style="font-weight: bold;"></td>
-                    </tr>
+      <!-- タイトル -->
+      <div class="form-row">
+        <label class="form-label" for="title">タイトル <span class="required">*</span></label>
+        <div class="form-field title-wrapper">
+          <input type="text" id="title" name="title" class="input-ctrl input-title" required>
+          <label class="custom-checkbox">
+            <input type="checkbox" name="important" value="1" checked
+            <span>重要</span>
+          </label>
+        </div>
+      </div>
 
-                    <tr>
-                        <th>タイトル</th>
-                        <td colspan="5">
-                            <input type="text" name="title" placeholder="タイトルを入力">
-                        </td>
-                    </tr>
+      <!-- 部署選択 -->
+      <div class="form-row">
+        <label class="form-label" for="dept">部署選択</label>
+        <div class="form-field">
+          <select id="dept" class="input-ctrl select-dept">
+            <option value="">部署を選択してください</option>
+            <option value="dev">開発部</option>
+            <option value="sales">営業部</option>
+            <option value="hr">人事部</option>
+            <option value="finance">財務部</option>
+          </select>
+        </div>
+      </div>
 
-                    <tr>
-                        <th>部署選択</th>
-                        <td colspan="5">
-                            <select name="department" class="form-select">
-                                <option value="">部署を選択してください</option>
-                                <option value="dev">開発</option>
-                                <option value="sales">営業</option>
-                                <option value="hr">人事</option>
-                                <option value="finance">財務</option>
-                            </select>
-                        </td>
-                    </tr>
+      <!-- 掲示者 -->
+      <div class="form-row">
+        <span class="form-label">掲示者</span>
+        <div class="form-field poster-wrapper">
+          <span>部署名 </span>
+          <span>職位 </span>
+          <span>氏名 </span>
+        </div>
+      </div>
 
-                    <tr>
-                        <th>部署名</th>
-                        <td>
-                            <?= htmlspecialchars($loginUser['department'] ?? 'ー', ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-                        <th>職位</th>
-                        <td>
-                            <?= htmlspecialchars($loginUser['position'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-                        <th>掲示者</th>
-                        <td>
-                            <?=  htmlspecialchars($loginUser['name'], ENT_QUOTES, 'UTF-8') ?>
-                        </td>
-                    </tr>
+      <!-- 内容 -->
+      <fieldset class="content-box">
+        <legend>内容 <span class="required">*</span></legend>
+        <textarea name="content" class="content-textarea" required>年末年始休暇のお知らせです。</textarea>
 
-                    <tr>
-                        <th colspan="6" class="text-center">掲示内容</th>
-                    </tr>
-                    <tr class="content-row">
-                        <td colspan="6">
-                            <textarea name="content" placeholder="ここに詳細を記入してください"></textarea>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <div class="dialog-footer"></div> 
+          <div class="footer-buttons">
+            <button type="submit" class="btn-action btn-submit">登録</button>
+            <button type="button" class="btn-action btn-cancel">閉じる</button>
+          </div>
+        </div>
     </form>
-
-    <script>
-        const today = new Date(); /* 今日の日付を取得 */
-        const year = today.getFullYear();
-        const month = today.getMonth() + 1;
-        const date = today.getDate();
-        document.getElementById('today-date').textContent = year + '年' + month + '月' + date + '日';
-
-        //稟議内容を入力された中身に合わせてtextareaの高さを調整
-        const textarea = document.querySelector('textarea')
-
-        function autoResize() {
-            textarea.style.height = 'auto';
-            textarea.style.height = textarea.scrollHeight + 'px';
-        }
-
-        textarea.addEventListener('input', autoResize);
-        window.addEventListener('resize', autoResize);
-        autoResize();
-
-        const approverList = document.getElementById('approver-list');
-
-        // 承認者の行を上から「承認者1、承認者2…」の順にラベルを振り直す
-        function renumberApprovers() {
-            document.querySelectorAll('.approver-row').forEach((row, index) => {
-                row.querySelector('.approver-label').textContent = '承認者' + (index + 1) + '：';
-            });
-        }
-
-        approverList.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-approver-btn')) {
-                const firstRow = document.querySelector('.approver-row');
-                const newRow = firstRow.cloneNode(true);
-
-                // クローン元の選択状態を引き継がないようリセット
-                newRow.querySelector('select').selectedIndex = 0;
-
-                const btn = newRow.querySelector('button');
-                btn.textContent = '－';
-                btn.classList.remove('add-approver-btn');
-                btn.classList.add('remove-approver-btn');
-
-                approverList.appendChild(newRow);
-                renumberApprovers();
-                return;
-            }
-
-            if (e.target.classList.contains('remove-approver-btn')) {
-                e.target.closest('.approver-row').remove();
-                renumberApprovers();
-            }
-        });
-    </script>
+  </div>
 </body>
 </html>

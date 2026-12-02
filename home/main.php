@@ -5,7 +5,9 @@ require_once __DIR__ . '/../common/approver.php';        //承認ルートの共
 require_once __DIR__ . '/../common/db.php';              //DB接続
 
 ////申請中の稟議書の数をカウントして表示
+
 $ringiCounter = 0;
+$counts = getPendingApprovalCounts($connection, $_SESSION['user_id'], $loginUser['position'] ?? null);
 
 $sql = "SELECT COUNT(*) FROM ringi
         WHERE applicant_id = :applicant_id
@@ -16,7 +18,11 @@ $stmt->bindValue(':applicant_id', $_SESSION['user_id'], PDO::PARAM_INT);
 $stmt->execute();
 $ringiCounter = (int)$stmt->fetchColumn();
 
-$isApprover = canApprove($loginUser['position'] ?? null, 'ringi');
+///ログインしてるユーザが一覧に存在するか（一致したらtrue、なしでfalseで返す）
+$canApproveRingi = canApprove($loginUser['position'] ?? null, 'ringi');
+$canApproveYuukyuu = canApprove($loginUser['position'] ?? null, 'yuukyuu');
+
+$isApprover = $canApproveRingi || $canApproveYuukyuu;
 ?>
 
 <!DOCTYPE html>
@@ -50,27 +56,26 @@ $isApprover = canApprove($loginUser['position'] ?? null, 'ringi');
                         <a href="#" class="list-group-item list-group-item-action px-2 py-2 d-flex align-items-center gap-3">
                             <span class="text-muted small">2026/10/15</span>
                             <span class="badge bg-danger">重要</span>
-                            <span class="text-truncate flex-grow-1">【重要】社内システム一時停止のお知らせ（10月20日 18:00〜）</span>
+                            <span class="text-truncate flex-grow-1">準備中</span>
                         </a>
 
                         <a href="#" class="list-group-item list-group-item-action px-2 py-2 d-flex align-items-center gap-3">
                             <span class="text-muted small">2026/10/12</span>
                             <span class="badge bg-primary">お知らせ</span>
-                            <span class="text-truncate flex-grow-1">秋の社内懇親会 開催のご案内</span>
+                            <span class="text-truncate flex-grow-1">準備中</span>
                         </a>
 
                         <a href="#" class="list-group-item list-group-item-action px-2 py-2 d-flex align-items-center gap-3">
                             <span class="text-muted small">2026/10/08</span>
                             <span class="badge bg-secondary">総務</span>
-                            <span class="text-truncate flex-grow-1">出退勤打刻ルールの変更（スマホアプリ対応）について</span>
+                            <span class="text-truncate flex-grow-1">準備中</span>
                         </a>
 
                         <a href="#" class="list-group-item list-group-item-action px-2 py-2 d-flex align-items-center gap-3">
                             <span class="text-muted small">2026/10/01</span>
                             <span class="badge bg-info text-dark">研修</span>
-                            <span class="text-truncate flex-grow-1">【募集】ITセキュリティ研修 開催のご案内</span>
+                            <span class="text-truncate flex-grow-1">準備中</span>
                         </a>
-                    <!-- ここはデモ用の表示---のちほどphpでＤＢから取得してデータ表示する -->
                     </div>
                 </div>
             </div>
@@ -118,13 +123,13 @@ $isApprover = canApprove($loginUser['position'] ?? null, 'ringi');
                     <div class="list-group list-group-flush border-top border-bottom mb-4">
                         <a href="../workflow/workflow_main.php" class="list-group-item list-group-item-action px-2 py-3 d-flex justify-content-between align-items-center">
                             <span>申請中の稟議</span>
-                            <span class="fs-4"><?= htmlspecialchars($ringiCounter, ENT_QUOTES, 'UTF-8') ?>件</span>
+                            <span class="fs-4"><?= htmlspecialchars($counts['ringi'], ENT_QUOTES, 'UTF-8') ?>件</span>
                         </a>
 
                         <?php if ($isApprover): ?>
                         <a href="../ringi/approval_list.php" class="list-group-item list-group-item-action px-2 py-3 d-flex justify-content-between align-items-center">
                             <span>承認待ちの稟議</span>
-                            <saan class="fs-4"><?= htmlspecialchars($ringiCounter, ENT_QUOTES, 'UTF-8') ?>件</span>
+                            <span class="fs-4"><?= htmlspecialchars($counts['ringi'], ENT_QUOTES, 'UTF-8') ?>件</span>
                         </a>
                         <?php endif; ?>
                     </div>

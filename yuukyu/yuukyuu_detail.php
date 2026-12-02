@@ -76,6 +76,7 @@
   //承認ルートに入っているか
   $isInRoute = false;
   $canOperate =false;
+  
   foreach($approvers as $a) {
     if((int)$a['approver_id'] === $loginUserId) {
       $isInRoute = true;
@@ -93,7 +94,7 @@
     }
 
   //戻り先(申請者はワークフロー画面、承認者は承認待ち一覧)
-  $backUrl   = $isApplicant ? '../workflow/workflow_main.php' : 'yuukyuu_list.php';
+  $backUrl   = $isApplicant ? '../workflow/workflow_main.php?type=yuukyuu' : 'yuukyuu_list.php';
   $backLabel = $isApplicant ? '← ワークフローに戻る' : '← 承認待ち一覧に戻る';
 
 
